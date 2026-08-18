@@ -1,5 +1,3 @@
-import { site } from "@/content/site";
-
 export type EnquiryValues = {
   name: string;
   business: string;
@@ -8,12 +6,53 @@ export type EnquiryValues = {
   message: string;
 };
 
-export function enquiryToMailto(values: EnquiryValues): string {
-  const subject = values.business
-    ? `Website enquiry — ${values.business}`
-    : "Website enquiry";
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-  const body = [
+function trim(value: unknown, max: number): string {
+  return String(value ?? "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, max);
+}
+
+export function parseEnquiry(
+  input: unknown,
+): { ok: true; values: EnquiryValues } | { ok: false; error: string } {
+  if (!input || typeof input !== "object") {
+    return { ok: false, error: "Invalid request." };
+  }
+
+  const body = input as Record<string, unknown>;
+  const values: EnquiryValues = {
+    name: trim(body.name, 120),
+    business: trim(body.business, 120),
+    email: trim(body.email, 254).toLowerCase(),
+    website: trim(body.website, 200),
+    message: String(body.message ?? "")
+      .trim()
+      .slice(0, 5000),
+  };
+
+  if (!values.name) return { ok: false, error: "Please add your name." };
+  if (!EMAIL_PATTERN.test(values.email)) {
+    return { ok: false, error: "Please add a valid email address." };
+  }
+  if (!values.message) return { ok: false, error: "Please add a message." };
+  if (values.website && !/^https?:\/\/.+/i.test(values.website)) {
+    return { ok: false, error: "Website should start with https://." };
+  }
+
+  return { ok: true, values };
+}
+
+export function enquirySubject(values: EnquiryValues): string {
+  return values.business
+    ? `Website enquiry — ${values.business}`
+    : `Website enquiry — ${values.name}`;
+}
+
+export function enquiryText(values: EnquiryValues): string {
+  return [
     `Name: ${values.name}`,
     `Business: ${values.business || "—"}`,
     `Email: ${values.email}`,
@@ -21,17 +60,20 @@ export function enquiryToMailto(values: EnquiryValues): string {
     "",
     values.message,
   ].join("\n");
-
-  return `mailto:${site.email}?subject=${encodeURIComponent(
-    subject,
-  )}&body=${encodeURIComponent(body)}`;
 }
 
-/**
- * The form has no backend yet: submissions are handed to the visitor's mail client.
- * To wire up a real handler, POST `values` to an API route or form service here
- * and return a success/failure result instead of opening a mailto link.
- */
-export function submitEnquiry(values: EnquiryValues): void {
-  window.location.href = enquiryToMailto(values);
+export async function submitEnquiry(values: EnquiryValues): Promise<void> {
+  const response = await fetch("/api/enquiry", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(values),
+  });
+
+  const payload = (await response.json().catch(() => null)) as {
+    error?: string;
+  } | null;
+
+  if (!response.ok) {
+    throw new Error(payload?.error ?? "Could not send your message.");
+  }
 }

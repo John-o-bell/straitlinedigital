@@ -36,16 +36,36 @@ function Field({ id, label, children, optional, className }: FieldProps) {
   );
 }
 
+type Status = "idle" | "sending" | "sent" | "error";
+
 export function Contact() {
-  const [sent, setSent] = useState(false);
+  const [status, setStatus] = useState<Status>("idle");
+  const [error, setError] = useState("");
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    const values = Object.fromEntries(data) as Record<keyof EnquiryValues, string>;
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const values = Object.fromEntries(data) as Record<
+      keyof EnquiryValues,
+      string
+    >;
 
-    submitEnquiry(values);
-    setSent(true);
+    setStatus("sending");
+    setError("");
+
+    try {
+      await submitEnquiry(values);
+      form.reset();
+      setStatus("sent");
+    } catch (caught) {
+      setStatus("error");
+      setError(
+        caught instanceof Error
+          ? caught.message
+          : "Could not send your message.",
+      );
+    }
   }
 
   return (
@@ -86,8 +106,20 @@ export function Contact() {
           <div className="lg:col-span-7">
             <form
               onSubmit={handleSubmit}
+              aria-busy={status === "sending"}
               className="rounded-2xl border border-line bg-surface p-6 sm:p-8"
             >
+              <div className="sr-only" aria-hidden="true">
+                <label htmlFor="company">Company</label>
+                <input
+                  id="company"
+                  name="company"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                />
+              </div>
+
               <div className="grid gap-5 sm:grid-cols-2">
                 <Field id="name" label="Name">
                   <input
@@ -146,22 +178,39 @@ export function Contact() {
               </div>
 
               <div className="mt-7 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <Button type="submit" size="lg">
-                  Send message
+                <Button
+                  type="submit"
+                  size="lg"
+                  disabled={status === "sending"}
+                >
+                  {status === "sending" ? "Sending…" : "Send message"}
                 </Button>
                 <p className="text-xs leading-relaxed text-ink-soft sm:max-w-[22rem]">
-                  Sending opens your email app with these details filled in. We
-                  reply to everything within a business day.
+                  Your message goes to {site.email}. We reply to everything
+                  within a business day.
                 </p>
               </div>
 
               <p aria-live="polite" className="sr-only">
-                {sent ? "Your email app should now be open with your message." : ""}
+                {status === "sending"
+                  ? "Sending your message."
+                  : status === "sent"
+                    ? "Your message has been sent."
+                    : status === "error"
+                      ? error
+                      : ""}
               </p>
 
-              {sent ? (
+              {status === "sent" ? (
                 <p className="mt-5 border-t border-line pt-5 text-sm text-ink-soft">
-                  Your email app should now be open. If nothing happened, email{" "}
+                  Thanks — your message is on its way. I’ll reply within a
+                  business day.
+                </p>
+              ) : null}
+
+              {status === "error" ? (
+                <p className="mt-5 border-t border-line pt-5 text-sm text-ink-soft">
+                  {error} If it keeps happening, email{" "}
                   <a
                     href={mailto.plain}
                     className="text-ink underline decoration-line-strong underline-offset-4 hover:decoration-accent"

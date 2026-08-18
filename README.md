@@ -64,4 +64,9 @@ Remove the "Concept" framing in `Work.tsx` once real client work replaces the co
 
 ## Contact form
 
-The form has no backend. On submit it hands the details to the visitor's email client via `submitEnquiry` in `src/lib/enquiry.ts`. To wire up a real handler, POST the values to an API route or form service inside that function and return a success/failure result.
+The contact form POSTs to `/api/enquiry` and sends mail with [Resend](https://resend.com). Set these on Vercel (and in `.env.local` for local testing):
+
+- `RESEND_API_KEY` — from [Resend API keys](https://resend.com/api-keys)
+- `RESEND_FROM` — a from-address on a domain verified in Resend, e.g. `Straitline Digital <hello@straitlinedigital.ca>`
+
+Messages are delivered to `site.email`. Reply-To is set to the visitor’s address.
