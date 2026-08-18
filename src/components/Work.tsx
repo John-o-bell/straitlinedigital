@@ -1,8 +1,8 @@
-import Image from "next/image";
+import Link from "next/link";
 
+import { ProjectBrowserPreview } from "@/components/concepts/ProjectBrowserPreview";
 import { Container } from "@/components/ui/Container";
 import { Section, SectionHeading } from "@/components/ui/Section";
-import { ProjectPlaceholder } from "@/components/visuals/ProjectPlaceholder";
 import { projects } from "@/content/site";
 
 export function Work() {
@@ -18,24 +18,18 @@ export function Work() {
 
         <ul className="mt-14 grid gap-10 sm:mt-16 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
           {projects.map((project) => (
-            <li key={project.title}>
+            <li key={project.href}>
               <article className="group flex h-full flex-col">
-                <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-line">
-                  {project.image ? (
-                    <Image
-                      src={project.image}
-                      alt={`${project.title} screenshot`}
-                      fill
-                      sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw"
-                      className="object-cover"
-                    />
-                  ) : (
-                    <ProjectPlaceholder />
-                  )}
-                  <span className="absolute top-4 left-4 rounded-full border border-line-strong bg-paper/90 px-3 py-1 text-[0.6875rem] font-medium tracking-[0.14em] text-ink-soft uppercase backdrop-blur-sm">
-                    Concept
+                <Link
+                  href={project.href}
+                  className="relative block aspect-[4/3] overflow-hidden rounded-2xl border border-line shadow-[0_12px_40px_-24px_rgba(16,19,23,0.45)]"
+                  aria-label={`View ${project.title} concept`}
+                >
+                  <ProjectBrowserPreview preview={project.preview} />
+                  <span className="absolute top-3 right-3 rounded-full border border-line-strong bg-paper/95 px-3 py-1 text-[0.6875rem] font-medium tracking-[0.12em] text-ink-soft uppercase backdrop-blur-sm">
+                    Concept Project
                   </span>
-                </div>
+                </Link>
 
                 <p className="mt-6 text-xs font-medium tracking-[0.18em] text-ink-soft uppercase">
                   {project.type}
@@ -49,20 +43,18 @@ export function Work() {
                   {project.description}
                 </p>
 
-                {project.href ? (
-                  <a
-                    href={project.href}
-                    className="mt-5 inline-flex items-center gap-2 self-start text-sm font-medium text-ink transition-colors hover:text-accent"
+                <Link
+                  href={project.href}
+                  className="mt-5 inline-flex items-center gap-2 self-start text-sm font-medium text-ink transition-colors hover:text-accent"
+                >
+                  View Concept
+                  <span
+                    aria-hidden="true"
+                    className="transition-transform duration-300 group-hover:translate-x-1"
                   >
-                    View project
-                    <span
-                      aria-hidden="true"
-                      className="transition-transform duration-300 group-hover:translate-x-1"
-                    >
-                      →
-                    </span>
-                  </a>
-                ) : null}
+                    →
+                  </span>
+                </Link>
               </article>
             </li>
           ))}

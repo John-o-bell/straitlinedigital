@@ -12,10 +12,41 @@
   --color-accent-deep: #0a4a43;
   --color-accent-soft: #dfeae7;
 
+  --color-harbour-void: #0c0b0a;
+  --color-harbour-ink: #161412;
+  --color-harbour-paper: #efe6d6;
+  --color-harbour-muted: #b9ad9a;
+  --color-harbour-line: #2c2924;
+  --color-harbour-copper: #c4843c;
+  --color-harbour-copper-deep: #9a6228;
+
+  --color-highland-paper: #f4f0e8;
+  --color-highland-mist: #ebe4d6;
+  --color-highland-ink: #1c1915;
+  --color-highland-soft: #5e584e;
+  --color-highland-line: #ddd4c4;
+  --color-highland-sage: #5f6f5c;
+  --color-highland-sage-deep: #3f4c3d;
+  --color-highland-clay: #b16a45;
+
+  --color-northshore-paper: #f5f7fa;
+  --color-northshore-surface: #ffffff;
+  --color-northshore-ink: #1a2330;
+  --color-northshore-soft: #4b5868;
+  --color-northshore-line: #d7dee7;
+  --color-northshore-navy: #1e3a5f;
+  --color-northshore-blue: #2563a8;
+  --color-northshore-action: #c45c1a;
+
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system,
     "Segoe UI", sans-serif;
   --font-display: var(--font-inter-tight), var(--font-inter), ui-sans-serif,
     system-ui, sans-serif;
+  --font-harbour-display: var(--font-oswald), ui-sans-serif, sans-serif;
+  --font-harbour-body: var(--font-source-sans), ui-sans-serif, sans-serif;
+  --font-highland-display: var(--font-cormorant), ui-serif, Georgia, serif;
+  --font-highland-body: var(--font-outfit), ui-sans-serif, sans-serif;
+  --font-northshore: var(--font-dm-sans), ui-sans-serif, sans-serif;
 
   --animate-rise: rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
   --animate-draw: draw 1.6s cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -77,6 +108,31 @@
     outline-offset: 3px;
     border-radius: 2px;
   }
+}
+
+.harbour-grain,
+.highland-grain {
+  position: relative;
+}
+
+.harbour-grain::after,
+.highland-grain::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  opacity: 0.18;
+  mix-blend-mode: overlay;
+  background-image: repeating-radial-gradient(
+      circle at 20% 20%,
+      rgb(255 255 255 / 0.12) 0 1px,
+      transparent 1px 3px
+    ),
+    repeating-radial-gradient(
+      circle at 80% 70%,
+      rgb(0 0 0 / 0.14) 0 1px,
+      transparent 1px 4px
+    );
 }
 
 @media (prefers-reduced-motion: reduce) {

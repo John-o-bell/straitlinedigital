@@ -101,34 +101,40 @@ export const industries = {
   ],
 } as const;
 
+export type ProjectPreview = "harbour" | "highland" | "northshore";
+
 export type Project = {
   title: string;
   type: string;
   description: string;
-  /** Add a link when a live demo or case study exists. */
-  href?: string;
-  /** Add a path under /public when a screenshot is ready. */
-  image?: string;
+  href: string;
+  preview: ProjectPreview;
 };
 
 export const projects: Project[] = [
   {
-    title: "Contractor Website Concept",
-    type: "Concept · Website",
+    title: "Harbour Roofing & Exteriors",
+    type: "Roofing / Exterior Contracting",
     description:
-      "A trades site organised around service areas, project photos and a short quote request form.",
+      "Lead-focused contractor website designed around estimate requests, project credibility and mobile conversion.",
+    href: "/work/harbour-roofing",
+    preview: "harbour",
   },
   {
-    title: "Landscaping Website Concept",
-    type: "Concept · Website",
+    title: "Highland Earthworks",
+    type: "Excavation / Landscaping",
     description:
-      "Seasonal services, a simple gallery layout, and booking prompts that stay visible while scrolling.",
+      "Visual service-business concept built around project work, quote requests and clear service-area positioning.",
+    href: "/work/highland-earthworks",
+    preview: "highland",
   },
   {
-    title: "Home Services Website Concept",
-    type: "Concept · Website + Automation",
+    title: "Northshore Home Services",
+    type: "Plumbing / HVAC / Electrical",
     description:
-      "Multi-service navigation with automated enquiry routing and follow-up reminders behind the scenes.",
+      "Mobile-first home-services concept designed to make calling or requesting service extremely easy.",
+    href: "/work/northshore-home-services",
+    preview: "northshore",
   },
 ];
 

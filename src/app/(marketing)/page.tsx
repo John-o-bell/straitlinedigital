@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+
 import { Hero } from "@/components/Hero";
 import { Services } from "@/components/Services";
 import { Industries } from "@/components/Industries";
@@ -7,6 +9,10 @@ import { About } from "@/components/About";
 import { WebsiteReviewCTA } from "@/components/WebsiteReviewCTA";
 import { Contact } from "@/components/Contact";
 import { site } from "@/content/site";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 const structuredData = {
   "@context": "https://schema.org",

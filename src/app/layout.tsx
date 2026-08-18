@@ -1,8 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Inter_Tight } from "next/font/google";
 
-import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
 import { site } from "@/content/site";
 
 import "./globals.css";
@@ -38,7 +36,6 @@ export const metadata: Metadata = {
     "custom software",
     "local service business websites",
   ],
-  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     locale: "en_CA",
@@ -75,9 +72,7 @@ export default function RootLayout({
         >
           Skip to content
         </a>
-        <Navbar />
-        <main id="main">{children}</main>
-        <Footer />
+        {children}
       </body>
     </html>
   );
